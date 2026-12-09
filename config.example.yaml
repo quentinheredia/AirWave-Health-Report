@@ -1,0 +1,29 @@
+airwave:
+  base_url: "http://127.0.0.1:8080"
+  verify_tls: true
+  timeout_seconds: 15
+  # Credentials are never stored here; set AIRWAVE_USERNAME and AIRWAVE_PASSWORD
+  # in the environment or point AIRWAVE_SECRETS_FILE to an external YAML/env file.
+
+ssh_jump:
+  enabled: false
+  host: ""
+  port: 22
+  username: ""
+  remote_bind_host: "127.0.0.1"
+  remote_bind_port: 443
+
+checks:
+  high_client_threshold: 50
+  flapping_threshold_changes_24h: 4
+  expected_firmware:
+    "AP-515": "8.10.0.9"
+    "AP-535": "8.10.0.9"
+    "AP-635": "10.5.1.0"
+
+output:
+  directory: "output"
+  formats:
+    - "csv"
+    - "html"
+    - "powerbi"

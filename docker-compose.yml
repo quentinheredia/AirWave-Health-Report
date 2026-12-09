@@ -1,0 +1,48 @@
+services:
+  airwave:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.app
+    command: ["airwave-mock-server", "--host", "0.0.0.0", "--port", "8080"]
+    networks:
+      - airwave_internal
+
+  jumphost:
+    image: lscr.io/linuxserver/openssh-server:latest
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=UTC
+      - USER_NAME=netops
+      - USER_PASSWORD=netops-demo
+      - PASSWORD_ACCESS=true
+    ports:
+      - "2222:2222"
+    volumes:
+      - ./jumphost:/home/netops/jumphost
+    networks:
+      - external_net
+      - airwave_internal
+
+  host:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.app
+    depends_on:
+      - jumphost
+      - airwave
+    environment:
+      - AIRWAVE_USERNAME=demo
+      - AIRWAVE_PASSWORD=demo
+    volumes:
+      - ./output:/app/output
+    command: ["sleep", "infinity"]
+    networks:
+      - external_net
+
+networks:
+  external_net:
+    driver: bridge
+  airwave_internal:
+    driver: bridge
+    internal: true
